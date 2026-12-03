@@ -3,12 +3,12 @@ ARG BASE_IMAGE=quay.io/hummingbird-community/os-minimal:latest@sha256:7ab39d8c45
 # Keep this pin in Utah so an image build is reproducible and can be reviewed
 # against the exact package set it consumes.
 ARG PACKAGE_IMAGE=ghcr.io/projectbluefin/utah-packages
-ARG PACKAGE_IMAGE_SHA=sha256:77d9aafa284b6080f9198fdbc169c45ef750313874d04082ed23708312f8d77e
+ARG PACKAGE_IMAGE_SHA=sha256:7bc32a50094d72c26f1fa14727762e3b3fa11e13b28eea555ff6c1bb65331900
 # CI keeps PACKAGE_IMAGE_SHA pinned. PACKAGE_IMAGE_REF supports a local image
 # in containers-storage, where no registry digest is available.
 ARG PACKAGE_IMAGE_REF=${PACKAGE_IMAGE}@${PACKAGE_IMAGE_SHA}
 ARG COMMON_IMAGE=ghcr.io/projectbluefin/common
-ARG COMMON_IMAGE_SHA=sha256:76e772f26d51c47f369713efcf15a17c584b439a094f02da0479de768983c2ba
+ARG COMMON_IMAGE_SHA=sha256:4c968a7faf23eddf751da6e5e4b4cbe92d4053f908d35506dd1a8d309c43092e
 ARG COMMON_IMAGE_REF=${COMMON_IMAGE}@${COMMON_IMAGE_SHA}
 ARG BREW_IMAGE=ghcr.io/ublue-os/brew
 ARG BREW_IMAGE_SHA=sha256:5f432f48d8638406765feffbbb2f2f1e20c22a3e9e6d718605f40e67af18545c
@@ -17,7 +17,7 @@ ARG BREW_IMAGE_SHA=sha256:5f432f48d8638406765feffbbb2f2f1e20c22a3e9e6d718605f40e
 # wait on a Common release. It is the multi-arch index digest: the contents are
 # architecture-independent. Renovate keeps it current like the pins above.
 ARG WALLPAPERS_IMAGE=ghcr.io/projectbluefin/bluefin-wallpapers-gnome
-ARG WALLPAPERS_IMAGE_SHA=sha256:6aa8f7f1a942e6cb080b392a9acc19086ea645cd2c967c15111b964f0e5da488
+ARG WALLPAPERS_IMAGE_SHA=sha256:8f73bd7a1ea76d510b0f0848790bc0d669008384f2bb1f88999dbf1260fd56e4
 # Generic shell for the throwaway artwork stage: Red Hat Hardened Images'
 # signed core-runtime builder (bash, curl, coreutils, dnf), pinned to its
 # multi-arch index digest. CI verifies the signature against Red Hat's key
@@ -251,7 +251,7 @@ RUN --mount=type=bind,from=v4l2loopback,source=/out,target=/tmp/utah-v4l2loopbac
     cp -a /tmp/utah-inputs/tmp/utah-local/. / && \
     cp -a /tmp/utah-v4l2loopback/. / && \
     rm -rf /tmp/utah-scripts /tmp/utah-common /tmp/utah-bluefin /tmp/utah-brew /tmp/utah-artwork /tmp/utah-local && \
-    curl -fsSL --retry 5 --retry-all-errors "${GENERIC_LOGOS_URL}" -o /tmp/generic-logos.rpm && \
+    curl -fsSL "${GENERIC_LOGOS_URL}" -o /tmp/generic-logos.rpm && \
     echo "${GENERIC_LOGOS_SHA256}  /tmp/generic-logos.rpm" | sha256sum --check --strict && \
     /usr/local/libexec/utah-pin-build-mtimes
 
@@ -379,8 +379,7 @@ RUN --mount=type=bind,from=artwork,source=/out/branding,target=/tmp/utah-artwork
     --mount=type=bind,source=patches/dash-to-dock,target=/tmp/utah-patches/dash-to-dock,ro \
     --mount=type=bind,from=common,source=/system_files/bluefin/usr/share/plymouth,target=/tmp/utah-common-plymouth,ro \
     mkdir -p /tmp/uupd && \
-    curl -fsSL --retry 8 --retry-all-errors --retry-max-time 600 \
-      "https://github.com/ublue-os/uupd/releases/download/${UUPD_VERSION}/uupd_Linux_x86_64.tar.gz" \
+    curl -fsSL "https://github.com/ublue-os/uupd/releases/download/${UUPD_VERSION}/uupd_Linux_x86_64.tar.gz" \
       -o /tmp/uupd/uupd_Linux_x86_64.tar.gz && \
     echo "${UUPD_SHA256}  /tmp/uupd/uupd_Linux_x86_64.tar.gz" | sha256sum --check --strict && \
     tar -xzf /tmp/uupd/uupd_Linux_x86_64.tar.gz -C /tmp/uupd && \

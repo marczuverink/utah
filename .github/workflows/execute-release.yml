@@ -124,7 +124,7 @@ jobs:
   execute:
     needs: [check-trigger, e2e-evidence]
     if: needs.check-trigger.outputs.is-promotion == 'true'
-    uses: projectbluefin/actions/.github/workflows/reusable-execute-release.yml@77f7875f1b510aa8b1c8c9e1df3ed2fa4cb41153 # v1
+    uses: projectbluefin/actions/.github/workflows/reusable-execute-release.yml@83fc6727743f8ced1bb6899ad809bf05f59d77d9 # v1
     permissions:
       actions: read
       contents: write
@@ -144,5 +144,5 @@ jobs:
       # The same testsuite commit post-testing-e2e.yml validated, not the
       # floating v1 tag, so the gate cannot drift from that evidence (#773).
       # tests/test_iso_ci.py keeps the two refs equal.
-      gate_test_ref: 013553147fd3d7d36cefaf1b2dbc77fee3ae2c1b # v1
+      gate_test_ref: d1fea32d23bd881698da3de2963e7e6f37ebd3b0 # v1
     secrets: inherit
